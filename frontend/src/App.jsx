@@ -5,6 +5,7 @@ import 'react-toastify/dist/ReactToastify.css';
 
 // REASON: Importing all page and component files needed for routing.
 import PrivateRoute from './components/PrivateRoute';
+import AdminRoute from './components/AdminRoute';
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
@@ -42,25 +43,25 @@ function App() {
         <Route path="/register" element={<RegisterPage />} />
 
         {/* --- Private User Dashboard Routes --- */}
-        {/* REASON: The 'PrivateRoute' component wraps all the dashboard pages. If a user is not logged in,
-            it will redirect them to the login page instead of showing the dashboard. */}
-        <Route path="/dashboard" element={<PrivateRoute><UserDashboard /></PrivateRoute>}>
-          {/* REASON: 'index' makes DashboardHome the default page when the URL is exactly '/dashboard'. */}
-          <Route index element={<DashboardHome />} />
-          {/* REASON: Defines the route for the 2D charts page, which is a child of the dashboard layout. */}
-          <Route path="charts" element={<ChartsPage />} />
-          {/* REASON: Defines the route for the new 3D charts feature. */}
-          <Route path="3d-chart" element={<ThreeDChartPage />} />
-          {/* REASON: Defines the route for the new file history feature. */}
-          <Route path="history" element={<HistoryPage />} />
-          {/* REASON: Defines the route for the user profile page. */}
-          <Route path="profile" element={<ProfilePage />} />
-          {/* REASON: Defines the route for the new, fully implemented Admin Dashboard. */}
-          <Route path="admin" element={<AdminDashboard />} />
+        <Route path="/dashboard" element={<PrivateRoute />}>
+          <Route path="" element={<UserDashboard />}>
+            <Route index element={<DashboardHome />} />
+            <Route path="charts" element={<ChartsPage />} />
+            <Route path="3d-chart" element={<ThreeDChartPage />} />
+            <Route path="history" element={<HistoryPage />} />
+            <Route path="profile" element={<ProfilePage />} />
+          </Route>
+        </Route>
+
+        {/* --- ✅ NEW: Private Admin Routes --- */}
+        {/* This route group is only accessible to authenticated admins */}
+        <Route path="/admin" element={<AdminRoute />}>
+          <Route path="dashboard" element={<AdminDashboard />} />
+          {/* You can add more admin-only routes here later */}
+          {/* e.g., <Route path="users" element={<ManageUsersPage />} /> */}
         </Route>
 
         {/* --- Fallback Route --- */}
-        {/* REASON: The '*' path is a wildcard that catches any URL that doesn't match the routes above, showing a 'Not Found' page. */}
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Router>

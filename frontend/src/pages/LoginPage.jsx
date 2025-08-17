@@ -5,21 +5,37 @@ import api from '../api/axios';
 import { useAuth } from '../components/AuthContext';
 
 const LoginPage = () => {
-    const [formData, setFormData] = useState({ email: '', password: '' });
+    // 1. ADD 'role' TO THE INITIAL STATE
+    const [formData, setFormData] = useState({ email: '', password: '', role: 'user' });
     const navigate = useNavigate();
     const { login } = useAuth();
-    const { email, password } = formData;
+    // Destructure role here as well
+    const { email, password, role } = formData;
 
     const onChange = e => setFormData({ ...formData, [e.target.name]: e.target.value });
 
     const onSubmit = async e => {
         e.preventDefault();
         try {
-            const res = await api.post('/auth/login', formData);
-            login(res.data.token);
-            toast.success('🚀 Login successful! Welcome back.');
-            navigate('/dashboard');
+            // Send email and password to the login endpoint
+            const res = await api.post('/auth/login', { email, password });
+
+            // 2. GET BOTH 'user' and 'token' FROM THE RESPONSE
+            const { user, token } = res.data;
+            
+            // 3. PASS THE FULL USER OBJECT AND TOKEN TO YOUR AUTH CONTEXT
+            login(user, token); // You will need to update your AuthContext for this
+            
+            toast.success(`🚀 Welcome back, ${user.name}!`);
+
+            // 4. REDIRECT BASED ON THE ROLE FROM THE BACKEND
+            if (user.role === 'admin' || user.role === 'superadmin') {
+                navigate('/admin/dashboard');
+            } else {
+                navigate('/dashboard');
+            }
         } catch (err) {
+            // Your existing error handling is great and can remain the same
             if (err.response?.status === 400 || err.response?.status === 401) {
                 try {
                     const checkUserRes = await api.get(`/auth/check/${email}`);
@@ -47,10 +63,21 @@ const LoginPage = () => {
                         <label className="block text-gray-700 font-semibold">Email Address</label>
                         <input type="email" name="email" value={email} onChange={onChange} required className="w-full p-3 border rounded-lg mt-1 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
                     </div>
-                    <div className="mb-6">
+                    <div className="mb-4">
                         <label className="block text-gray-700 font-semibold">Password</label>
                         <input type="password" name="password" value={password} onChange={onChange} required className="w-full p-3 border rounded-lg mt-1 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
                     </div>
+
+                    {/* 5. ADD THE ROLE SELECTOR DROPDOWN HERE */}
+                    <div className="mb-6">
+                        <label className="block text-gray-700 font-semibold">Login as</label>
+                        <select name="role" value={role} onChange={onChange} className="w-full p-3 border rounded-lg mt-1 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+                            <option value="user">User</option>
+                            <option value="admin">Admin</option>
+                            <option value="superadmin">Super Admin</option>
+                        </select>
+                    </div>
+                    
                     <button type="submit" className="w-full py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors shadow-md">
                         Login
                     </button>

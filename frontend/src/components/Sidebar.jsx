@@ -1,7 +1,8 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { FiHome, FiBox, FiClock, FiUser, FiLogOut, FiGrid, FiBarChart } from 'react-icons/fi';
-import { useAuth } from './AuthContext';
+// 1. IMPORT FiShield ICON
+import { FiHome, FiBox, FiClock, FiUser, FiLogOut, FiGrid, FiBarChart, FiShield } from 'react-icons/fi';
+import { useAuth } from './AuthContext'; // Make sure this path is correct
 
 const SidebarLink = ({ to, icon, children }) => (
   <NavLink
@@ -19,7 +20,8 @@ const SidebarLink = ({ to, icon, children }) => (
 );
 
 const Sidebar = () => {
-  const { logout } = useAuth();
+  // 2. GET THE USER OBJECT FROM YOUR AUTH CONTEXT
+  const { user, logout } = useAuth();
 
   return (
     <div className="hidden md:flex flex-col w-64 bg-white border-r border-gray-200 shadow-md">
@@ -34,6 +36,16 @@ const Sidebar = () => {
           <SidebarLink to="/dashboard/3d-chart" icon={<FiBox className="h-5 w-5" />}>3D Chart</SidebarLink>
           <SidebarLink to="/dashboard/history" icon={<FiClock className="h-5 w-5" />}>History</SidebarLink>
           <SidebarLink to="/dashboard/profile" icon={<FiUser className="h-5 w-5" />}>Profile</SidebarLink>
+          
+          {/* 3. SAFELY CHECK IF THE USER IS AN ADMIN */}
+          {user?.isAdmin && (
+            <SidebarLink to="/dashboard/admin" icon={<FiShield className="h-5 w-5" />}>Admin Dashboard</SidebarLink>
+          )}
+
+          {/* 4. SAFELY CHECK IF THE USER IS A SUPER ADMIN */}
+          {user?.isSuperAdmin && (
+            <SidebarLink to="/dashboard/superadmin" icon={<FiShield className="h-5 w-5" />}>Super Admin</SidebarLink>
+          )}
         </nav>
       </div>
       <div className="p-4 border-t">
