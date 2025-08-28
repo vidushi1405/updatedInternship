@@ -1,17 +1,20 @@
 import React from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 
-const PrivateRoute = ({ children }) => {
-  const { isAuthenticated, loading } = useAuth();
+const PrivateRoute = () => {
+    // Get the authentication state from your context
+    const { user, loading } = useAuth();
 
-  // REASON: Don't make a decision until the initial loading check is complete.
-  if (loading) {
-    return <div>Loading...</div>; // Or a spinner component
-  }
+    // While we're checking the auth status, don't render anything
+    if (loading) {
+        return <div>Loading...</div>; // Or a loading spinner
+    }
 
-  // REASON: If the user is authenticated, render the requested page. Otherwise, redirect to the login page.
-  return isAuthenticated ? children : <Navigate to="/login" />;
+    // If the user is authenticated (a user object exists), render the child routes
+    // using the <Outlet /> component.
+    // If not, redirect them to the login page.
+    return user ? <Outlet /> : <Navigate to="/login" />;
 };
 
 export default PrivateRoute;

@@ -22,6 +22,8 @@ const LoginPage = () => {
 
             // 2. GET BOTH 'user' and 'token' FROM THE RESPONSE
             const { user, token } = res.data;
+            // ✅ ADD THIS LINE TO SEE THE USER DATA
+        console.log('USER DATA RECEIVED FROM BACKEND:', user);
             
             // 3. PASS THE FULL USER OBJECT AND TOKEN TO YOUR AUTH CONTEXT
             login(user, token); // You will need to update your AuthContext for this

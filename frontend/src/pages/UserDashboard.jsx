@@ -1,8 +1,19 @@
 import React from 'react';
 import { Outlet } from 'react-router-dom';
+import { useAuth } from '../components/AuthContext';
 import Sidebar from '../components/Sidebar';
 
 const UserDashboard = () => {
+   const { user } = useAuth();
+    console.log("--- UserDashboard component has rendered ---");
+    console.log("Current user from context:", user);
+
+    // This is a safety check. If the user data hasn't loaded yet,
+    // show a loading message instead of a blank screen.
+    if (!user) {
+        return <div>Loading user data...</div>;
+    }
+
   return (
     <div className="flex h-screen bg-gray-100">
       <Sidebar />

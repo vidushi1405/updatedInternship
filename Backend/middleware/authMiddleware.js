@@ -1,23 +1,50 @@
 const jwt = require('jsonwebtoken');
+const User = require('../models/User');
 
-// REASON: This function acts as a gatekeeper for protected API routes.
-module.exports = function(req, res, next) {
-  // REASON: It gets the token from the request header. This is the standard way to send tokens.
-  const token = req.header('x-auth-token');
+// --- 1. Middleware to protect routes (checks for valid token) ---
+const protect = async (req, res, next) => {
+    let token;
 
-  // REASON: If no token is provided, it denies access immediately.
-  if (!token) {
-    return res.status(401).json({ msg: 'No token, authorization denied' });
-  }
+    // Check for the token in the header
+    if (req.header('x-auth-token')) {
+        try {
+            token = req.header('x-auth-token');
+            
+            // Verify the token is valid
+            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+            
+            // Get the user from the database using the ID in the token
+            // This ensures we have the latest user info (like their role)
+            req.user = await User.findById(decoded.user.id).select('-password');
+            
+            next(); // Move to the next piece of middleware
+        } catch (error) {
+            res.status(401).json({ msg: 'Not authorized, token failed' });
+        }
+    }
 
-  // REASON: This block tries to verify the token is valid and hasn't expired.
-  try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    // REASON: If the token is valid, it attaches the user's information (like their ID) to the request object, so controllers can use it.
-    req.user = decoded.user;
-    next();
-  } catch (err) {
-    // REASON: If the token is invalid (e.g., tampered with or expired), it sends an error.
-    res.status(401).json({ msg: 'Token is not valid' });
-  }
+    if (!token) {
+        res.status(401).json({ msg: 'Not authorized, no token' });
+    }
 };
+
+// --- 2. Middleware to check for Admin role ---
+const admin = (req, res, next) => {
+    // This function runs *after* protect, so req.user is already available
+    if (req.user && (req.user.role === 'admin' || req.user.role === 'superadmin')) {
+        next(); // If user is an admin, proceed
+    } else {
+        res.status(403).json({ msg: 'Not authorized as an admin' }); // 403 Forbidden error
+    }
+};
+// ✅ NEW: Checks for Super Admin role ONLY
+const superAdmin = (req, res, next) => {
+    if (req.user && req.user.role === 'superadmin') {
+        next();
+    } else {
+        res.status(403).json({ msg: 'Not authorized as a super admin' });
+    }
+};
+
+// Export both functions so we can use them in our route files
+module.exports = { protect, admin,superAdmin };
